@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tome of the Absolute — BG3 Spellbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0c0a;
+    --bg2: #161310;
+    --bg3: #1e1a15;
+    --bg4: #26201a;
+    --border: rgba(180,140,80,0.18);
+    --border2: rgba(180,140,80,0.35);
+    --gold: #c8a84b;
+    --gold2: #e8c96a;
+    --gold-dim: rgba(200,168,75,0.5);
+    --text: #e8dfc8;
+    --text2: #a89878;
+    --text3: #6a5a40;
+    --red: #c0392b;
+    --purple: #7b5ea7;
+    --teal: #2a8a6a;
+    --amber: #b8760a;
+    --radius: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IM Fell English', Georgia, serif;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 0%, rgba(180,130,40,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 100% 100%, rgba(100,60,160,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 2.5rem 0 1.5rem;
+    position: relative;
+  }
+  .header::after {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin-top: 1.5rem;
+    opacity: 0.5;
+  }
+  .book-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(24px, 5vw, 38px);
+    font-weight: 700;
+    color: var(--gold2);
+    letter-spacing: 0.1em;
+    text-shadow: 0 0 40px rgba(200,168,75,0.3);
+    line-height: 1.2;
+  }
+  .book-subtitle {
+    font-size: 13px;
+    font-style: italic;
+    color: var(--text3);
+    margin-top: 0.4rem;
+    letter-spacing: 0.05em;
+  }
+  .rune-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1rem 0 0;
+    justify-content: center;
+  }
+  .rune-line { flex: 1; max-width: 180px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-dim)); }
+  .rune-line.rev { background: linear-gradient(270deg, transparent, var(--gold-dim)); }
+  .rune-sym { color: var(--gold); font-size: 16px; opacity: 0.7; }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    gap: 10px;
+    margin: 1.5rem 0 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .search-wrap {
+    flex: 1;
+    min-width: 200px;
+    position: relative;
+  }
+  .search-wrap::before {
+    content: '⚲';
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text3);
+    font-size: 16px;
+    pointer-events: none;
+  }
+  #search {
+    width: 100%;
+    padding: 9px 12px 9px 32px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  #search::placeholder { color: var(--text3); }
+  #search:focus { border-color: var(--gold-dim); }
+
+  .trait-filters {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: transparent;
+    color: var(--text3);
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .filter-btn:hover { border-color: var(--gold-dim); color: var(--text2); }
+  .filter-btn.active { background: rgba(200,168,75,0.12); border-color: var(--gold); color: var(--gold); }
+
+  /* Tabs */
+  .tab-scroll {
+    overflow-x: auto;
+    margin-bottom: -1px;
+    scrollbar-width: none;
+  }
+  .tab-scroll::-webkit-scrollbar { display: none; }
+  .tab-row {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    min-width: max-content;
+  }
+  .tab-btn {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-bottom: none;
+    background: transparent;
+    color: var(--text3);
+    cursor: pointer;
+    letter-spacing: 0.06em;
+    transition: all 0.15s;
+    white-space: nowrap;
+    border-radius: var(--radius) var(--radius) 0 0;
+    position: relative;
+    bottom: -1px;
+  }
+  .tab-btn:hover { color: var(--text2); background: var(--bg3); }
+  .tab-btn.active {
+    color: var(--gold);
+    border-color: var(--border);
+    border-bottom-color: var(--bg);
+    background: var(--bg);
+  }
+
+  /* Page */
+  .page-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 1.25rem 0 0.9rem;
+  }
+  .page-title {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 0.08em;
+  }
+  .page-count {
+    font-size: 12px;
+    font-style: italic;
+    color: var(--text3);
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.04em;
+  }
+
+  /* Tags */
+  .tag {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    letter-spacing: 0.03em;
+    display: inline-block;
+  }
+  .tag-c { background: rgba(123,94,167,0.2); color: #a98bd4; border: 1px solid rgba(123,94,167,0.3); }
+  .tag-r { background: rgba(42,138,106,0.2); color: #6ecba8; border: 1px solid rgba(42,138,106,0.3); }
+  .tag-u { background: rgba(184,118,10,0.2); color: #e8a840; border: 1px solid rgba(184,118,10,0.35); }
+
+  /* Spell Grid */
+  .spell-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 7px;
+  }
+
+  .spell-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 11px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    position: relative;
+  }
+  .spell-card:hover { border-color: var(--border2); background: var(--bg3); }
+  .spell-card.open { border-color: var(--gold-dim); background: var(--bg3); }
+  .spell-card.open::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    border-radius: var(--radius) var(--radius) 0 0;
+    opacity: 0.6;
+  }
+
+  .spell-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+  .spell-tags { display: flex; gap: 3px; flex-wrap: wrap; }
+
+  .spell-detail {
+    display: none;
+    margin-top: 9px;
+    padding-top: 9px;
+    border-top: 1px solid var(--border);
+  }
+  .spell-card.open .spell-detail { display: block; }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+  .dl {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    color: var(--text3);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .dv {
+    font-size: 11px;
+    color: var(--text2);
+    text-align: right;
+  }
+  .spell-desc {
+    margin-top: 7px;
+    font-size: 11px;
+    font-style: italic;
+    color: var(--text3);
+    line-height: 1.55;
+  }
+
+  /* Navigation */
+  .page-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+  .nav-btn {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    padding: 7px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text3);
+    cursor: pointer;
+    letter-spacing: 0.06em;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-btn:hover:not(:disabled) { border-color: var(--gold-dim); color: var(--gold); }
+  .nav-btn:disabled { opacity: 0.25; cursor: default; }
+  .nav-info {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.05em;
+  }
+
+  .no-results {
+    grid-column: 1/-1;
+    text-align: center;
+    font-style: italic;
+    color: var(--text3);
+    padding: 3rem 0;
+    font-size: 14px;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold-dim); }
+
+  @media (max-width: 500px) {
+    .wrapper { padding: 1rem 1rem 3rem; }
+    .spell-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <header class="header">
+    <div class="book-title">Tome of the Absolute</div>
+    <div class="book-subtitle">A Complete Grimoire of Faerûnian Spells &mdash; Baldur&rsquo;s Gate III</div>
+    <div class="rune-row">
+      <div class="rune-line"></div>
+      <div class="rune-sym">&#10022;</div>
+      <div class="rune-line rev"></div>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="search-wrap">
+      <input type="text" id="search" placeholder="Search spells on this page…" oninput="render()">
+    </div>
+    <div class="trait-filters">
+      <button class="filter-btn active" onclick="setTrait('all',this)">All</button>
+      <button class="filter-btn" onclick="setTrait('c',this)">Concentration</button>
+      <button class="filter-btn" onclick="setTrait('r',this)">Ritual</button>
+      <button class="filter-btn" onclick="setTrait('u',this)">Upcastable</button>
+    </div>
+  </div>
+
+  <div class="tab-scroll">
+    <div class="tab-row" id="tab-row"></div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><span class="tag tag-c">C</span> Concentration</div>
+    <div class="legend-item"><span class="tag tag-r">R</span> Ritual</div>
+    <div class="legend-item"><span class="tag tag-u">&#8593;</span> Upcastable</div>
+  </div>
+
+  <div class="page-header">
+    <div class="page-title" id="page-title"></div>
+    <div class="page-count" id="page-count"></div>
+  </div>
+
+  <div class="spell-grid" id="spell-grid"></div>
+
+  <div class="page-nav">
+    <button class="nav-btn" id="btn-prev" onclick="goPage(-1)">&#8592; Prev</button>
+    <div class="nav-info" id="nav-info"></div>
+    <button class="nav-btn" id="btn-next" onclick="goPage(1)">Next &#8594;</button>
+  </div>
+</div>
+
+<script>
+const LEVELS=[
+  {lv:0,label:'Cantrips'},
+  {lv:1,label:'Level 1'},
+  {lv:2,label:'Level 2'},
+  {lv:3,label:'Level 3'},
+  {lv:4,label:'Level 4'},
+  {lv:5,label:'Level 5'},
+  {lv:6,label:'Level 6'}
+];
+
+const ALL=[
+  {n:"Acid Splash",lv:0,c:0,r:0,u:0,sc:"Conjuration",ct:"Action",sv:"DEX",dm:"1d6 Acid",ds:"Hurl a bubble of acid at 1–2 targets for acid damage."},
+  {n:"Blade Ward",lv:0,c:0,r:0,u:0,sc:"Abjuration",ct:"Action",sv:"—",dm:"—",ds:"Take half damage from weapon attacks until your next turn."},
+  {n:"Bone Chill",lv:0,c:0,r:0,u:0,sc:"Necromancy",ct:"Action",sv:"—",dm:"1d8 Necrotic",ds:"Prevents HP regeneration. Undead targets suffer attack disadvantage."},
+  {n:"Booming Blade",lv:0,c:0,r:0,u:0,sc:"Evocation",ct:"Action",sv:"—",dm:"Weapon + Thunder",ds:"Strike that deals extra thunder damage if the target willingly moves."},
+  {n:"Bursting Sinew",lv:0,c:0,r:0,u:0,sc:"Necromancy",ct:"Action",sv:"STR",dm:"1d6 Force",ds:"Ruptures tendons; may push the target back."},
+  {n:"Dancing Lights",lv:0,c:1,r:0,u:0,sc:"Evocation",ct:"Action",sv:"—",dm:"—",ds:"Create up to 4 floating lights that illuminate an area."},
+  {n:"Eldritch Blast",lv:0,c:0,r:0,u:0,sc:"Evocation",ct:"Action",sv:"—",dm:"1d10 Force",ds:"The quintessential Warlock cantrip — a beam of crackling energy."},
+  {n:"Fire Bolt",lv:0,c:0,r:0,u:0,sc:"Evocation",ct:"Action",sv:"—",dm:"1d10 Fire",ds:"Hurl a mote of fire; can ignite surfaces and objects."},
+  {n:"Friends",lv:0,c:1,r:0,u:0,sc:"Enchantment",ct:"Action",sv:"—",dm:"—",ds:"Advantage on CHA checks vs a non-hostile target. They become hostile after."},
+  {n:"Guidance",lv:0,c:1,r:0,u:0,sc:"Divination",ct:"Action",sv:"—",dm:"—",ds:"Add 1d4 to the target's next ability check. Essential out-of-combat cantrip."},
+  {n:"Light",lv:0,c:0,r:0,u:0,sc:"Evocation",ct:"Action",sv:"DEX",dm:"—",ds:"Infuse an object or creature with a bright light."},
+  {n:"Mage Hand",lv:0,c:0,r:0,u:0,sc:"Conjuration",ct:"Action",sv:"—",dm:"—",ds:"Spectral hand manipulates objects and pulls levers from a distance."},
+  {n:"Minor Illusion",lv:0,c:0,r:0,u:0,sc:"Illusion",ct:"Action",sv:"—",dm:"—",ds:"Create a sound or image to distract foes or manipulate NPCs."},
+  {n:"Poison Spray",lv:0,c:0,r:0,u:0,sc:"Conjuration",ct:"Action",sv:"CON",dm:"1d12 Poison",ds:"Project a puff of noxious gas at a nearby target."},
+  {n:"Produce Flame",lv:0,c:0,r:0,u:0,sc:"Conjuration",ct:"Action",sv:"—",dm:"1d8 Fire",ds:"Conjure a flame you can hurl as a ranged attack."},
+  {n:"Ray of Frost",lv:0,c:0,r:0,u:0,sc:"Evocation",ct:"Action",sv:"—",dm:"1d8 Cold",ds:"A frigid beam that reduces the target's movement speed by 3m."},
+  {n:"Resistance",lv:0,c:1,r:0,u:0,sc:"Abjuration",ct:"Action",sv:"—",dm:"—",ds:"Add 1d4 to a target's next saving throw."},
+  {n:"Sacred Flame",lv:0,c:0,r:0,u:0,sc:"Evocation",ct:"Action",sv:"DEX",dm:"1d8 Radiant",ds:"Ignores cover; target must pass DEX save or take radiant damage."},
+  {n:"Shillelagh",lv:0,c:0,r:0,u:0,sc:"Transmutation",ct:"Bonus Action",sv:"—",dm:"WIS mod",ds:"Imbue a club or staff to deal magical damage using Wisdom."},
+  {n:"Shocking Grasp",lv:0,c:0,r:0,u:0,sc:"Evocation",ct:"Action",sv:"—",dm:"1d8 Lightning",ds:"Advantage vs metal armour. Prevents reactions on hit."},
+  {n:"Thaumaturgy",lv:0,c:0,r:0,u:0,sc:"Transmutation",ct:"Action",sv:"—",dm:"—",ds:"Minor miracles — trembling ground, booming voice, flickering flames."},
+  {n:"Thorn Whip",lv:0,c:0,r:0,u:0,sc:"Transmutation",ct:"Action",sv:"—",dm:"1d6 Piercing",ds:"Pulls the target up to 3m toward you — great for positioning."},
+  {n:"Toll the Dead",lv:0,c:0,r:0,u:0,sc:"Necromancy",ct:"Action",sv:"WIS",dm:"1d8/1d12 Necrotic",ds:"Deals extra damage if the target is already missing HP."},
+  {n:"True Strike",lv:0,c:1,r:0,u:0,sc:"Divination",ct:"Action",sv:"—",dm:"—",ds:"Gain advantage on your next attack roll against the target."},
+  {n:"Vicious Mockery",lv:0,c:0,r:0,u:0,sc:"Enchantment",ct:"Action",sv:"WIS",dm:"1d4 Psychic",ds:"Bard cantrip. Imposes disadvantage on the target's next attack."},
+  {n:"Animal Friendship",lv:1,c:0,r:0,u:0,sc:"Enchantment",ct:"Action",sv:"WIS",dm:"—",ds:"Charm a beast. Fails if the beast has a high INT score."},
+  {n:"Armour of Agathys",lv:1,c:0,r:0,u:1,sc:"Abjuration",ct:"Action",sv:"—",dm:"5 Cold retaliation",ds:"Gain 5 temp HP. Attackers take cold damage when they hit you."},
+  {n:"Arms of Hadar",lv:1,c:0,r:0,u:1,sc:"Conjuration",ct:"Action",sv:"STR",dm:"2d6 Necrotic",ds:"Tendrils erupt around you. Targets lose reactions on failed save."},
+  {n:"Bane",lv:1,c:1,r:0,u:1,sc:"Enchantment",ct:"Action",sv:"CHA",dm:"—",ds:"Up to 3 targets subtract 1d4 from attacks and saving throws."},
+  {n:"Bless",lv:1,c:1,r:0,u:1,sc:"Enchantment",ct:"Action",sv:"—",dm:"—",ds:"Up to 3 allies add 1d4 to attacks and saving throws. One of the best buffs."},
+  {n:"Burning Hands",lv:1,c:0,r:0,u:1,sc:"Evocation",ct:"Action",sv:"DEX",dm:"3d6 Fire",ds:"A cone of fire — solid early AoE, watch for friendly fire."},
+  {n:"Charm Person",lv:1,c:0,r:0,u:1,sc:"Enchantment",ct:"Action",sv:"WIS",dm:"—",ds:"Charm a humanoid. Useful for avoiding combat and dialogue checks."},
+  {n:"Chromatic Orb",lv:1,c:0,r:0,u:1,sc:"Evocation",ct:"Action",sv:"—",dm:"3d8 (chosen element)",ds:"Versatile — choose acid, cold, fire, lightning, poison, or thunder."},
+  {n:"Colour Spray",lv:1,c:0,r:0,u:1,sc:"Illusion",ct:"Action",sv:"—",dm:"—",ds:"Blinds creatures with HP below a threshold in a cone."},
+  {n:"Command",lv:1,c:0,r:0,u:1,sc:"Enchantment",ct:"Action",sv:"WIS",dm:"—",ds:"Force a target to Halt, Flee, Drop, Grovel, or Approach."},
+  {n:"Compelled Duel",lv:1,c:1,r:0,u:0,sc:"Enchantment",ct:"Bonus Action",sv:"WIS",dm:"—",ds:"Draw a creature into single combat — disadvantage attacking others."},
+  {n:"Create or Destroy Water",lv:1,c:0,r:0,u:1,sc:"Transmutation",ct:"Action",sv:"—",dm:"—",ds:"Create or remove water. Useful for setting up lightning spells."},
+  {n:"Cure Wounds",lv:1,c:0,r:0,u:1,sc:"Evocation",ct:"Action",sv:"—",dm:"1d8+mod Healing",ds:"Touch-range healing. Costs an Action but heals more than Healing Word."},
+  {n:"Disguise Self",lv:1,c:0,r:1,u:0,sc:"Illusion",ct:"Action",sv:"—",dm:"—",ds:"Change your appearance. Extremely useful for social encounters."},
+  {n:"Dissonant Whispers",lv:1,c:0,r:0,u:1,sc:"Enchantment",ct:"Action",sv:"WIS",dm:"3d6 Psychic",ds:"Forces a creature to flee and provoke opportunity attacks."},
+  {n:"Divine Favour",lv:1,c:1,r:0,u:0,sc:"Evocation",ct:"Bonus Action",sv:"—",dm:"+1d4 Radiant",ds:"Add 1d4 radiant to each weapon attack for 10 turns."},
+  {n:"Enhance Leap",lv:1,c:0,r:1,u:0,sc:"Transmutation",ct:"Action",sv:"—",dm:"—",ds:"Triple a creature's jump distance. Free when cast as ritual."},
+  {n:"Ensnaring Strike",lv:1,c:1,r:0,u:1,sc:"Conjuration",ct:"Bonus Action",sv:"STR",dm:"1d6 Piercing",ds:"Next attack snares target in vines, potentially restraining them."},
+  {n:"Entangle",lv:1,c:1,r:0,u:0,sc:"Conjuration",ct:"Action",sv:"STR",dm:"—",ds:"Grasping vines restrain creatures that fail the STR save."},
+  {n:"Expeditious Retreat",lv:1,c:1,r:0,u:0,sc:"Transmutation",ct:"Bonus Action",sv:"—",dm:"—",ds:"Dash as a bonus action for 10 turns."},
+  {n:"Faerie Fire",lv:1,c:1,r:0,u:0,sc:"Evocation",ct:"Action",sv:"DEX",dm:"—",ds:"Coats targets in light — blocks invisibility, allies gain advantage."},
+  {n:"False Life",lv:1,c:0,r:0,u:1,sc:"Necromancy",ct:"Action",sv:"—",dm:"7 Temp HP",ds:"Gain temporary HP. Cheap insurance, especially when upcast."},
+  {n:"Feather Fall",lv:1,c:0,r:1,u:0,sc:"Transmutation",ct:"Reaction",sv:"—",dm:"—",ds:"Slow a falling creature to prevent fall damage."},
+  {n:"Find Familiar",lv:1,c:0,r:1,u:0,sc:"Conjuration",ct:"Action",sv:"—",dm:"—",ds:"Summon an animal companion that can scout and deliver touch spells."},
+  {n:"Fog Cloud",lv:1,c:1,r:0,u:1,sc:"Conjuration",ct:"Action",sv:"—",dm:"—",ds:"A sphere of thick fog that blocks vision for friends and foes alike."},
+  {n:"Goodberry",lv:1,c:0,r:0,u:0,sc:"Transmutation",ct:"Action",sv:"—",dm:"1 HP per berry",ds:"Create 10 berries each healing 1 HP — free out-of-combat healing."},
+  {n:"Grease",lv:1,c:0,r:0,u:0,sc:"Conjuration",ct:"Action",sv:"DEX",dm:"—",ds:"Coat an area in slippery grease. Creatures can fall prone. Ignitable."},
+  {n:"Guiding Bolt",lv:1,c:0,r:0,u:1,sc:"Evocation",ct:"Action",sv:"—",dm:"4d6 Radiant",ds:"Big hit that grants the next attacker advantage against the target."},
+  {n:"Hail of Thorns",lv:1,c:0,r:0,u:1,sc:"Conjuration",ct:"Bonus Action",sv:"DEX",dm:"+1d10 Piercing AoE",ds:"Next ranged attack also rains thorns in a small area on hit."},
+  {n:"Healing Word",lv:1,c:0,r:0,u:1,sc:"Evocation",ct:"Bonus Action",sv:"—",dm:"1d4+mod Healing",ds:"Range healing as a Bonus Action. Invaluable for reviving downed allies."},
+  {n:"Hellish Rebuke",lv:1,c:0,r:0,u:1,sc:"Evocation",ct:"Reaction",sv:"DEX",dm:"2d10 Fire",ds:"React to being hit with a burst of infernal flames. Warlock exclusive."},
+  {n:"Heroism",lv:1,c:1,r:0,u:1,sc:"Enchantment",ct:"Action",sv:"—",dm:"—",ds:"Target gains Frightened immunity and regenerates temp HP each turn."},
+  {n:"Hex",lv:1,c:1,r:0,u:1,sc:"Enchantment",ct:"Bonus Action",sv:"—",dm:"+1d6 Necrotic",ds:"Curse a target for bonus necrotic damage and ability disadvantage."},
+  {n:"Hunter's Mark",lv:1,c:1,r:0,u:0,sc:"Divination",ct:"Bonus Action",sv:"—",dm:"+1d6 damage",ds:"Ranger cornerstone. Bonus damage, transferable when target dies."},
+  {n:"Ice Knife",lv:1,c:0,r:0,u:1,sc:"Conjuration",ct:"Action",sv:"DEX",dm:"1d10 Pierce + 2d6 Cold AoE",ds:"A shard of ice that explodes on impact for area cold damage."},
+  {n:"Inflict Wounds",lv:1,c:0,r:0,u:1,sc:"Necromancy",ct:"Action",sv:"—",dm:"3d10 Necrotic",ds:"Touch attack with massive necrotic damage. High risk, high reward."},
+  {n:"Longstrider",lv:1,c:0,r:1,u:0,sc:"Transmutation",ct:"Action",sv:"—",dm:"—",ds:"Increase movement by 3m until long rest. Free when cast as ritual."},
+  {n:"Mage Armour",lv:1,c:0,r:0,u:0,sc:"Abjuration",ct:"Action",sv:"—",dm:"—",ds:"Set AC to 13 + DEX mod. Essential for unarmoured arcane casters."},
+  {n:"Magic Missile",lv:1,c:0,r:0,u:1,sc:"Evocation",ct:"Action",sv:"—",dm:"3×(1d4+1) Force",ds:"Three guaranteed-hit darts. Cannot miss. Excellent upcast damage."},
+  {n:"Protection from Evil and Good",lv:1,c:1,r:0,u:0,sc:"Abjuration",ct:"Action",sv:"—",dm:"—",ds:"Protects against many creature types — blocks charm and fright."},
+  {n:"Ray of Sickness",lv:1,c:0,r:0,u:1,sc:"Necromancy",ct:"Action",sv:"CON",dm:"2d8 Poison",ds:"Ranged attack that poisons on a failed CON save."},
+  {n:"Sanctuary",lv:1,c:0,r:0,u:0,sc:"Abjuration",ct:"Bonus Action",sv:"WIS",dm:"—",ds:"Protected creatures can't be attacked — breaks on attacking or damaging spells."},
+  {n:"Searing Smite",lv:1,c:1,r:0,u:1,sc:"Evocation",ct:"Bonus Action",sv:"CON",dm:"+1d6 Fire, burning",ds:"Next melee hit sets the target on fire for ongoing CON-save damage."},
+  {n:"Shield",lv:1,c:0,r:0,u:0,sc:"Abjuration",ct:"Reaction",sv:"—",dm:"+5 AC",ds:"React to an attack to gain +5 AC until next turn. One of the best spells."},
+  {n:"Shield of Faith",lv:1,c:1,r:0,u:0,sc:"Abjuration",ct:"Bonus Action",sv:"—",dm:"+2 AC",ds:"Grant a creature +2 AC for 10 turns."},
+  {n:"Sleep",lv:1,c:0,r:0,u:1,sc:"Enchantment",ct:"Action",sv:"—",dm:"—",ds:"Puts creatures with lowest HP to sleep until they take damage."},
+  {n:"Speak with Animals",lv:1,c:0,r:1,u:0,sc:"Divination",ct:"Action",sv:"—",dm:"—",ds:"Understand and speak with beasts. Many give useful information."},
+  {n:"Tasha's Hideous Laughter",lv:1,c:1,r:0,u:1,sc:"Enchantment",ct:"Action",sv:"WIS",dm:"—",ds:"Target falls prone laughing and cannot stand — strong crowd control."},
+  {n:"Thunderous Smite",lv:1,c:0,r:0,u:0,sc:"Evocation",ct:"Bonus Action",sv:"STR",dm:"+2d6 Thunder",ds:"Next melee hit deals thunder damage and may knock target prone."},
+  {n:"Thunderwave",lv:1,c:0,r:0,u:1,sc:"Evocation",ct:"Action",sv:"CON",dm:"2d8 Thunder",ds:"Push everything around you away. Great for knocking enemies off ledges."},
+  {n:"Witch Bolt",lv:1,c:1,r:0,u:1,sc:"Evocation",ct:"Action",sv:"—",dm:"1d12 Lightning/turn",ds:"Tether of lightning that deals ongoing damage while maintained."},
+  {n:"Wrathful Smite",lv:1,c:1,r:0,u:0,sc:"Evocation",ct:"Bonus Action",sv:"WIS",dm:"+1d6 Psychic",ds:"Next melee hit may frighten the target until they pass a WIS save."},
+  {n:"Aid",lv:2,c:0,r:0,u:1,sc:"Abjuration",ct:"Action",sv:"—",dm:"—",ds:"Increase max HP of up to 3 targets by 5. Scales when upcast."},
+  {n:"Arcane Lock",lv:2,c:0,r:0,u:0,sc:"Abjuration",ct:"Action",sv:"—",dm:"—",ds:"Magically seal a door or container."},
+  {n:"Barkskin",lv:2,c:1,r:0,u:0,sc:"Transmutation",ct:"Action",sv:"—",dm:"—",ds:"Set target's AC to at least 16."},
+  {n:"Blindness",lv:2,c:0,r:0,u:1,sc:"Necromancy",ct:"Action",sv:"CON",dm:"—",ds:"Blind or deafen a target. No concentration — great debuff if they fail."},
+  {n:"Blur",lv:2,c:1,r:0,u:0,sc:"Illusion",ct:"Action",sv:"—",dm:"—",ds:"Attackers have disadvantage on rolls against the caster."},
+  {n:"Branding Smite",lv:2,c:1,r:0,u:1,sc:"Evocation",ct:"Bonus Action",sv:"—",dm:"+2d6 Radiant",ds:"Next attack deals radiant and prevents target turning invisible."},
+  {n:"Calm Emotions",lv:2,c:1,r:0,u:0,sc:"Enchantment",ct:"Action",sv:"CHA",dm:"—",ds:"Suppress charmed/frightened, or make humanoids indifferent."},
+  {n:"Cloud of Daggers",lv:2,c:1,r:0,u:1,sc:"Conjuration",ct:"Action",sv:"—",dm:"4d4 Slashing",ds:"Rotating blades in a small cube — creatures entering/starting there take damage."},
+  {n:"Crown of Madness",lv:2,c:1,r:0,u:0,sc:"Enchantment",ct:"Action",sv:"WIS",dm:"—",ds:"Charm a humanoid into attacking your enemies."},
+  {n:"Darkness",lv:2,c:1,r:0,u:0,sc:"Evocation",ct:"Action",sv:"—",dm:"—",ds:"Magical darkness even darkvision cannot pierce."},
+  {n:"Darkvision",lv:2,c:0,r:0,u:0,sc:"Transmutation",ct:"Action",sv:"—",dm:"—",ds:"Grant a creature darkvision up to 12m."},
+  {n:"Detect Thoughts",lv:2,c:1,r:1,u:0,sc:"Divination",ct:"Action",sv:"WIS",dm:"—",ds:"Read surface thoughts of visible creatures. Very useful in dialogue."},
+  {n:"Enhance Ability",lv:2,c:1,r:0,u:1,sc:"Transmutation",ct:"Action",sv:"—",dm:"—",ds:"Grant one of six ability bonuses (advantage + extra effect) to a creature."},
+  {n:"Enlarge/Reduce",lv:2,c:1,r:0,u:0,sc:"Transmutation",ct:"Action",sv:"CON",dm:"—",ds:"Make Large (STR advantage, +1d4 dmg) or Small (disadvantage)."},
+  {n:"Enthrall",lv:2,c:0,r:0,u:0,sc:"Enchantment",ct:"Action",sv:"WIS",dm:"—",ds:"Distracts a creature, giving disadvantage on Perception checks."},
+  {n:"Flame Blade",lv:2,c:0,r:0,u:1,sc:"Evocation",ct:"Bonus Action",sv:"—",dm:"3d6 Fire",ds:"Conjure a blazing blade as an off-hand weapon."},
+  {n:"Flaming Sphere",lv:2,c:1,r:0,u:1,sc:"Conjuration",ct:"Action",sv:"DEX",dm:"2d6 Fire",ds:"A rolling ball of fire you direct as a bonus action each turn."},
+  {n:"Gust of Wind",lv:2,c:0,r:0,u:0,sc:"Evocation",ct:"Action",sv:"STR",dm:"—",ds:"Strong wind pushes creatures and disperses clouds."},
+  {n:"Heat Metal",lv:2,c:1,r:0,u:1,sc:"Transmutation",ct:"Action",sv:"CON",dm:"2d8 Fire",ds:"Heat armour or weapon — ongoing fire damage; target may drop item."},
+  {n:"Hold Person",lv:2,c:1,r:0,u:1,sc:"Enchantment",ct:"Action",sv:"WIS",dm:"—",ds:"Paralyse a humanoid. Melee hits from adjacent become crits."},
+  {n:"Invisibility",lv:2,c:1,r:0,u:1,sc:"Illusion",ct:"Action",sv:"—",dm:"—",ds:"Render a creature invisible until they attack or cast a spell."},
+  {n:"Knock",lv:2,c:0,r:0,u:0,sc:"Transmutation",ct:"Action",sv:"—",dm:"—",ds:"Open any locked container or door. Makes a loud noise."},
+  {n:"Lesser Restoration",lv:2,c:0,r:0,u:0,sc:"Abjuration",ct:"Action",sv:"—",dm:"—",ds:"Remove blinded, deafened, paralysed, or poisoned condition."},
+  {n:"Magic Weapon",lv:2,c:1,r:0,u:1,sc:"Transmutation",ct:"Action",sv:"—",dm:"+1 to hit & damage",ds:"Make a non-magical weapon magical, bypassing resistances."},
+  {n:"Melf's Acid Arrow",lv:2,c:0,r:0,u:1,sc:"Evocation",ct:"Action",sv:"—",dm:"4d4 Acid + 2d4 next turn",ds:"Acid damage now and again at the start of the target's next turn."},
+  {n:"Mirror Image",lv:2,c:0,r:0,u:0,sc:"Illusion",ct:"Action",sv:"—",dm:"—",ds:"3 illusory duplicates — attackers must roll to hit the real you."},
+  {n:"Misty Step",lv:2,c:0,r:0,u:0,sc:"Conjuration",ct:"Bonus Action",sv:"—",dm:"—",ds:"Teleport up to 18m to a visible location. Priceless mobility."},
+  {n:"Moonbeam",lv:2,c:1,r:0,u:1,sc:"Evocation",ct:"Action",sv:"CON",dm:"2d10 Radiant/turn",ds:"Pale light beam damages creatures inside it every turn."},
+  {n:"Pass Without Trace",lv:2,c:1,r:0,u:0,sc:"Abjuration",ct:"Action",sv:"—",dm:"—",ds:"+10 to Stealth for the whole party. Arguably the best stealth spell."},
+  {n:"Phantasmal Force",lv:2,c:1,r:0,u:0,sc:"Illusion",ct:"Action",sv:"INT",dm:"1d6 Psychic/turn",ds:"An illusion only the target sees, dealing psychic damage each turn."},
+  {n:"Prayer of Healing",lv:2,c:0,r:0,u:1,sc:"Evocation",ct:"Action",sv:"—",dm:"2d8+mod Healing",ds:"Heal up to 6 nearby creatures. Best used out of combat."},
+  {n:"Protection from Poison",lv:2,c:0,r:0,u:0,sc:"Abjuration",ct:"Action",sv:"—",dm:"—",ds:"Cure or suppress poison; advantage on saves against it."},
+  {n:"Ray of Enfeeblement",lv:2,c:1,r:0,u:0,sc:"Necromancy",ct:"Action",sv:"CON",dm:"—",ds:"Halve the damage of a target's weapon attacks for 10 turns."},
+  {n:"Scorching Ray",lv:2,c:0,r:0,u:1,sc:"Evocation",ct:"Action",sv:"—",dm:"3×2d6 Fire",ds:"Fire three rays at the same or different targets."},
+  {n:"See Invisibility",lv:2,c:0,r:0,u:0,sc:"Divination",ct:"Action",sv:"—",dm:"—",ds:"See invisible creatures and objects until next long rest."},
+  {n:"Shadow Blade",lv:2,c:0,r:0,u:1,sc:"Illusion",ct:"Bonus Action",sv:"—",dm:"2d8 Psychic",ds:"A blade of solidified shadow. Extra damage in dim light or darkness."},
+  {n:"Shatter",lv:2,c:0,r:0,u:1,sc:"Evocation",ct:"Action",sv:"CON",dm:"3d8 Thunder",ds:"Burst of thunderous sound. Disadvantage for stone/metal creatures."},
+  {n:"Silence",lv:2,c:1,r:1,u:0,sc:"Illusion",ct:"Action",sv:"—",dm:"—",ds:"Zone of no sound — verbal spell components blocked inside."},
+  {n:"Spike Growth",lv:2,c:1,r:0,u:0,sc:"Transmutation",ct:"Action",sv:"—",dm:"2d4 Piercing per 1.5m",ds:"Razor spikes; heavy piercing damage to creatures moving through."},
+  {n:"Spiritual Weapon",lv:2,c:0,r:0,u:1,sc:"Evocation",ct:"Bonus Action",sv:"—",dm:"1d8+mod Force",ds:"Floating weapon attacks as a bonus action each turn. No concentration."},
+  {n:"Warding Bond",lv:2,c:0,r:0,u:0,sc:"Abjuration",ct:"Action",sv:"—",dm:"—",ds:"Bond with an ally — they get resistance and +1 AC; you share their damage."},
+  {n:"Web",lv:2,c:1,r:0,u:1,sc:"Conjuration",ct:"Action",sv:"DEX",dm:"—",ds:"Sticky webs restrain creatures that fail the save. Flammable."},
+  {n:"Animate Dead",lv:3,c:0,r:0,u:1,sc:"Necromancy",ct:"Action",sv:"—",dm:"—",ds:"Raise a skeleton or zombie to fight under your command."},
+  {n:"Beacon of Hope",lv:3,c:1,r:0,u:0,sc:"Abjuration",ct:"Action",sv:"—",dm:"—",ds:"Advantage on WIS saves and death throws; Cure Wounds heals maximum."},
+  {n:"Bestow Curse",lv:3,c:1,r:0,u:1,sc:"Necromancy",ct:"Action",sv:"WIS",dm:"—",ds:"Curse a target with disadvantage, lost actions, or bonus necrotic damage."},
+  {n:"Blinding Smite",lv:3,c:0,r:0,u:0,sc:"Evocation",ct:"Action",sv:"CON",dm:"3d8 Radiant + blind",ds:"Next melee attack deals radiant and may permanently blind the target."},
+  {n:"Blink",lv:3,c:0,r:0,u:0,sc:"Transmutation",ct:"Action",sv:"—",dm:"—",ds:"50% chance to blink to the Ethereal Plane each turn — near-invulnerable there."},
+  {n:"Call Lightning",lv:3,c:1,r:0,u:1,sc:"Conjuration",ct:"Action",sv:"DEX",dm:"3d10 Lightning",ds:"Summon a storm cloud; call lightning bolts each turn as a bonus action."},
+  {n:"Conjure Barrage",lv:3,c:0,r:0,u:0,sc:"Conjuration",ct:"Action",sv:"DEX",dm:"3d8 Weapon",ds:"Create a cone of weapon copies — all deal your weapon's damage type."},
+  {n:"Counterspell",lv:3,c:0,r:0,u:1,sc:"Abjuration",ct:"Reaction",sv:"—",dm:"—",ds:"Nullify a spell being cast. Auto-stops spells of level 3 or lower."},
+  {n:"Crusader's Mantle",lv:3,c:1,r:0,u:0,sc:"Evocation",ct:"Action",sv:"—",dm:"+1d4 Radiant",ds:"All allies in range add 1d4 radiant to weapon attacks."},
+  {n:"Daylight",lv:3,c:0,r:0,u:0,sc:"Evocation",ct:"Action",sv:"—",dm:"—",ds:"Fill a large area with bright sunlight until long rest."},
+  {n:"Elemental Weapon",lv:3,c:1,r:0,u:1,sc:"Transmutation",ct:"Action",sv:"—",dm:"+1d4 (chosen element)",ds:"Imbue a weapon with elemental energy for bonus hit and damage."},
+  {n:"Fear",lv:3,c:1,r:0,u:0,sc:"Illusion",ct:"Action",sv:"WIS",dm:"—",ds:"Cone of terror — targets drop items and must Dash away."},
+  {n:"Feign Death",lv:3,c:0,r:0,u:0,sc:"Necromancy",ct:"Action",sv:"—",dm:"—",ds:"Touch target appears dead and gains resistance to non-psychic damage."},
+  {n:"Fireball",lv:3,c:0,r:0,u:1,sc:"Evocation",ct:"Action",sv:"DEX",dm:"8d6 Fire",ds:"The iconic AoE. Enormous radius, massive damage. Mind your party."},
+  {n:"Gaseous Form",lv:3,c:1,r:0,u:0,sc:"Transmutation",ct:"Action",sv:"—",dm:"—",ds:"Transform into a cloud of gas — fly through openings, highly resistant to damage."},
+  {n:"Glyph of Warding",lv:3,c:0,r:0,u:1,sc:"Abjuration",ct:"Action",sv:"DEX",dm:"5d8 (chosen element)",ds:"Set a magical trap on a surface that triggers when stepped on."},
+  {n:"Grant Flight",lv:3,c:1,r:0,u:1,sc:"Transmutation",ct:"Action",sv:"—",dm:"—",ds:"Grant a creature a fly speed of 18m (BG3's version of Fly)."},
+  {n:"Haste",lv:3,c:1,r:0,u:0,sc:"Transmutation",ct:"Action",sv:"—",dm:"—",ds:"Double speed and grant an extra Action — one of the best buffs in the game."},
+  {n:"Hunger of Hadar",lv:3,c:1,r:0,u:0,sc:"Conjuration",ct:"Action",sv:"DEX",dm:"2d6 Cold + 2d6 Acid",ds:"Void of eldritch darkness — blinds and damages creatures inside it."},
+  {n:"Hypnotic Pattern",lv:3,c:1,r:0,u:0,sc:"Illusion",ct:"Action",sv:"WIS",dm:"—",ds:"Incapacitate an entire group of enemies with a shifting pattern."},
+  {n:"Lightning Arrow",lv:3,c:0,r:0,u:1,sc:"Transmutation",ct:"Action",sv:"DEX",dm:"4d8 Lightning + 2d8 AoE",ds:"Transform a ranged attack into a bolt of lightning that arcs through foes."},
+  {n:"Lightning Bolt",lv:3,c:0,r:0,u:1,sc:"Evocation",ct:"Action",sv:"DEX",dm:"8d6 Lightning",ds:"100ft line of lightning. Lethal in corridors."},
+  {n:"Mass Healing Word",lv:3,c:0,r:0,u:1,sc:"Evocation",ct:"Bonus Action",sv:"—",dm:"1d4+mod Healing",ds:"Heal up to 6 creatures as a Bonus Action. Invaluable in desperate situations."},
+  {n:"Plant Growth",lv:3,c:0,r:0,u:0,sc:"Transmutation",ct:"Action",sv:"—",dm:"—",ds:"Create heavily difficult terrain — halves movement through the area."},
+  {n:"Protection from Energy",lv:3,c:1,r:0,u:0,sc:"Abjuration",ct:"Action",sv:"—",dm:"—",ds:"Grant resistance to one damage type: acid, cold, fire, lightning, or thunder."},
+  {n:"Remove Curse",lv:3,c:0,r:0,u:0,sc:"Abjuration",ct:"Action",sv:"—",dm:"—",ds:"Remove all curses on a creature, including cursed item attunements."},
+  {n:"Revivify",lv:3,c:0,r:0,u:0,sc:"Necromancy",ct:"Action",sv:"—",dm:"—",ds:"Restore a creature that died in the last minute to 1 HP."},
+  {n:"Sleet Storm",lv:3,c:1,r:0,u:0,sc:"Conjuration",ct:"Action",sv:"CON/DEX",dm:"—",ds:"Freezing rain — extinguishes flames, slippery terrain, heavily obscures."},
+  {n:"Slow",lv:3,c:1,r:0,u:0,sc:"Transmutation",ct:"Action",sv:"WIS",dm:"—",ds:"Cripple up to 6 creatures — halved speed, AC, DEX saves, only one action/bonus."},
+  {n:"Speak with Dead",lv:3,c:0,r:0,u:0,sc:"Necromancy",ct:"Action",sv:"—",dm:"—",ds:"Ask a corpse up to 5 questions. Great for gathering information."},
+  {n:"Spirit Guardians",lv:3,c:1,r:0,u:1,sc:"Conjuration",ct:"Action",sv:"WIS",dm:"3d8 Radiant/Necrotic",ds:"Protective spirits damage nearby foes. Excellent for melee Clerics."},
+  {n:"Stinking Cloud",lv:3,c:1,r:0,u:0,sc:"Conjuration",ct:"Action",sv:"CON",dm:"—",ds:"Noxious cloud — creatures inside waste their action retching on failed save."},
+  {n:"Vampiric Touch",lv:3,c:1,r:0,u:1,sc:"Necromancy",ct:"Action",sv:"—",dm:"3d6 Necrotic (half heals)",ds:"Drain life on a hit, healing yourself. Usable each turn while concentrating."},
+  {n:"Warden of Vitality",lv:3,c:1,r:0,u:0,sc:"Evocation",ct:"Action",sv:"—",dm:"—",ds:"Heal nearby allies for 2d6+mod as a bonus action each turn."},
+  {n:"Banishment",lv:4,c:1,r:0,u:1,sc:"Abjuration",ct:"Action",sv:"CHA",dm:"—",ds:"Send a creature to another plane. Can be permanent if not broken."},
+  {n:"Blight",lv:4,c:0,r:0,u:1,sc:"Necromancy",ct:"Action",sv:"CON",dm:"8d8 Necrotic",ds:"Channel necrotic energy into a target. Plants auto-fail."},
+  {n:"Confusion",lv:4,c:1,r:0,u:1,sc:"Enchantment",ct:"Action",sv:"WIS",dm:"—",ds:"Flood up to 6 creatures with bewilderment — they act randomly each turn."},
+  {n:"Conjure Minor Elemental",lv:4,c:0,r:0,u:0,sc:"Conjuration",ct:"Action",sv:"—",dm:"—",ds:"Summon a minor elemental (Azer, Ice Mephits, Mud Mephits)."},
+  {n:"Conjure Woodland Being",lv:4,c:0,r:0,u:0,sc:"Conjuration",ct:"Action",sv:"—",dm:"—",ds:"Summon a fey creature to aid you in battle."},
+  {n:"Death Ward",lv:4,c:0,r:0,u:0,sc:"Abjuration",ct:"Action",sv:"—",dm:"—",ds:"If target would drop to 0 HP, they drop to 1 HP instead. Once per long rest."},
+  {n:"Dimension Door",lv:4,c:0,r:0,u:0,sc:"Conjuration",ct:"Action",sv:"—",dm:"—",ds:"Teleport yourself and optionally an ally up to 50m."},
+  {n:"Dominate Beast",lv:4,c:1,r:0,u:0,sc:"Enchantment",ct:"Action",sv:"WIS",dm:"—",ds:"Take control of a beast for 10 turns."},
+  {n:"Evard's Black Tentacles",lv:4,c:1,r:0,u:0,sc:"Conjuration",ct:"Action",sv:"STR",dm:"3d6 Bludgeoning/turn",ds:"Writhing tentacles restrain and damage creatures inside the area."},
+  {n:"Fire Shield",lv:4,c:0,r:0,u:0,sc:"Evocation",ct:"Action",sv:"—",dm:"2d8 Fire or Cold",ds:"Cloaked in flames/frost — attackers take damage; you resist the opposite."},
+  {n:"Freedom of Movement",lv:4,c:0,r:0,u:0,sc:"Abjuration",ct:"Action",sv:"—",dm:"—",ds:"Ignore difficult terrain and effects that reduce movement."},
+  {n:"Grasping Vine",lv:4,c:0,r:0,u:0,sc:"Conjuration",ct:"Bonus Action",sv:"—",dm:"—",ds:"A vine that can pull creatures up to 6m toward it."},
+  {n:"Greater Invisibility",lv:4,c:1,r:0,u:0,sc:"Illusion",ct:"Action",sv:"—",dm:"—",ds:"Invisible for 10 turns — attacking does NOT break it unlike Invisibility."},
+  {n:"Guardian of Faith",lv:4,c:0,r:0,u:0,sc:"Conjuration",ct:"Action",sv:"—",dm:"20 Radiant",ds:"A spectral guardian deals 20 radiant damage to nearby hostile creatures."},
+  {n:"Ice Storm",lv:4,c:0,r:0,u:1,sc:"Evocation",ct:"Action",sv:"DEX",dm:"2d8 Bludgeoning + 4d6 Cold",ds:"Hail of ice and cold in a large radius; creates difficult terrain."},
+  {n:"Otiluke's Resilient Sphere",lv:4,c:1,r:0,u:0,sc:"Evocation",ct:"Action",sv:"DEX",dm:"—",ds:"Encase a creature in an impenetrable sphere — unharmable, but cannot act."},
+  {n:"Phantasmal Killer",lv:4,c:1,r:0,u:1,sc:"Illusion",ct:"Action",sv:"WIS",dm:"4d10 Psychic/turn",ds:"Nightmare vision frightens and deals psychic damage each turn."},
+  {n:"Polymorph",lv:4,c:1,r:0,u:0,sc:"Transmutation",ct:"Action",sv:"WIS",dm:"—",ds:"Transform a creature into a beast. Failed save = harmless sheep."},
+  {n:"Stoneskin",lv:4,c:1,r:0,u:0,sc:"Abjuration",ct:"Action",sv:"—",dm:"—",ds:"Resistance to bludgeoning, piercing, and slashing from non-magical attacks."},
+  {n:"Wall of Fire",lv:4,c:1,r:0,u:1,sc:"Evocation",ct:"Action",sv:"DEX",dm:"5d8 Fire",ds:"A wall of flames — creatures passing through take fire damage."},
+  {n:"Cloudkill",lv:5,c:1,r:0,u:1,sc:"Conjuration",ct:"Action",sv:"—",dm:"5d8 Poison/turn",ds:"A cloud of toxic gas that moves toward enemies each turn."},
+  {n:"Cone of Cold",lv:5,c:0,r:0,u:1,sc:"Evocation",ct:"Action",sv:"CON",dm:"8d8 Cold",ds:"Massive cone of freezing air. Best AoE damage spell at level 5."},
+  {n:"Conjure Elemental",lv:5,c:1,r:0,u:1,sc:"Conjuration",ct:"Action",sv:"—",dm:"—",ds:"Summon an Air, Earth, Fire, or Water Elemental to fight for you."},
+  {n:"Contagion",lv:5,c:0,r:0,u:0,sc:"Necromancy",ct:"Action",sv:"—",dm:"—",ds:"Infect with Blinding Sickness, Filth Fever, Flesh Rot, Mindfire, or Seizure."},
+  {n:"Dispel Evil and Good",lv:5,c:1,r:0,u:0,sc:"Abjuration",ct:"Action",sv:"—",dm:"—",ds:"Aura disadvantaging attacks by aberrations, celestials, elementals, fey, fiends, undead."},
+  {n:"Dominate Person",lv:5,c:1,r:0,u:0,sc:"Enchantment",ct:"Action",sv:"WIS",dm:"—",ds:"Take full control of a humanoid. They follow your commands."},
+  {n:"Flame Strike",lv:5,c:0,r:0,u:1,sc:"Evocation",ct:"Action",sv:"DEX",dm:"5d6 Fire + 5d6 Radiant",ds:"Divine fire pillar — fewer enemies resist both fire and radiant."},
+  {n:"Greater Restoration",lv:5,c:0,r:0,u:0,sc:"Abjuration",ct:"Action",sv:"—",dm:"—",ds:"Remove charmed, exhausted, frightened, or petrified; restore ability scores."},
+  {n:"Hold Monster",lv:5,c:1,r:0,u:1,sc:"Enchantment",ct:"Action",sv:"WIS",dm:"—",ds:"Paralyse any creature — works on non-humanoids unlike Hold Person."},
+  {n:"Insect Plague",lv:5,c:1,r:0,u:1,sc:"Conjuration",ct:"Action",sv:"CON",dm:"4d10 Piercing/turn",ds:"Biting insects fill an area — difficult terrain and ongoing damage."},
+  {n:"Mass Cure Wounds",lv:5,c:0,r:0,u:1,sc:"Evocation",ct:"Action",sv:"—",dm:"3d8+mod Healing",ds:"Heal up to 6 creatures at once within range."},
+  {n:"Planar Binding",lv:5,c:0,r:0,u:0,sc:"Abjuration",ct:"Action",sv:"CHA",dm:"—",ds:"Bind a summoned creature to your service for 10 turns."},
+  {n:"Seeming",lv:5,c:0,r:0,u:0,sc:"Illusion",ct:"Action",sv:"—",dm:"—",ds:"Change the appearance of up to 6 creatures until next long rest."},
+  {n:"Telekinesis",lv:5,c:1,r:0,u:0,sc:"Transmutation",ct:"Action",sv:"STR",dm:"—",ds:"Move a creature or heavy object up to 9m with your mind."},
+  {n:"Wall of Stone",lv:5,c:1,r:0,u:0,sc:"Evocation",ct:"Action",sv:"—",dm:"—",ds:"Raise a permanent stone wall to block paths and reshape the battlefield."},
+  {n:"Arcane Gate",lv:6,c:0,r:0,u:0,sc:"Conjuration",ct:"Action",sv:"—",dm:"—",ds:"Create two linked portals — step into one to appear at the other."},
+  {n:"Blade Barrier",lv:6,c:1,r:0,u:0,sc:"Evocation",ct:"Action",sv:"DEX",dm:"6d10 Slashing",ds:"A whirling wall of sharp blades — heavy slashing for those passing through."},
+  {n:"Chain Lightning",lv:6,c:0,r:0,u:0,sc:"Evocation",ct:"Action",sv:"DEX",dm:"10d8 Lightning",ds:"Strike a target then chain to up to 3 others. Spectacular in groups."},
+  {n:"Circle of Death",lv:6,c:0,r:0,u:0,sc:"Necromancy",ct:"Action",sv:"CON",dm:"8d6 Necrotic",ds:"A sphere of necrotic energy that withers all life nearby."},
+  {n:"Create Undead",lv:6,c:0,r:0,u:0,sc:"Necromancy",ct:"Action",sv:"—",dm:"—",ds:"Create a ghoul from a corpse to serve you. Only usable at night."},
+  {n:"Disintegrate",lv:6,c:0,r:0,u:0,sc:"Transmutation",ct:"Action",sv:"DEX",dm:"10d6+40 Force",ds:"A green ray — kills outright at 0 HP, leaving no corpse behind."},
+  {n:"Eyebite",lv:6,c:1,r:0,u:0,sc:"Necromancy",ct:"Action",sv:"WIS",dm:"—",ds:"Curse a creature with Asleep, Panicked, or Sickened. Reusable each turn."},
+  {n:"Flesh to Stone",lv:6,c:1,r:0,u:0,sc:"Transmutation",ct:"Action",sv:"CON",dm:"—",ds:"Target must fail 3 saves over 3 turns to become permanently petrified."},
+  {n:"Globe of Invulnerability",lv:6,c:1,r:0,u:0,sc:"Abjuration",ct:"Action",sv:"—",dm:"—",ds:"Barrier nullifying all spells of 5th level or lower cast inside it."},
+  {n:"Harm",lv:6,c:0,r:0,u:0,sc:"Necromancy",ct:"Action",sv:"CON",dm:"14d6 Necrotic",ds:"Reduces max HP — target cannot regain above new maximum until a rest."},
+  {n:"Heal",lv:6,c:0,r:0,u:0,sc:"Evocation",ct:"Action",sv:"—",dm:"70 Healing",ds:"Restore 70 HP and end blindness and deafness. Most powerful healing spell."},
+  {n:"Heroes' Feast",lv:6,c:0,r:0,u:0,sc:"Conjuration",ct:"Action",sv:"—",dm:"—",ds:"Grants poison immunity, psychic resistance, and +2d10 max HP."},
+  {n:"Otiluke's Freezing Sphere",lv:6,c:0,r:0,u:0,sc:"Evocation",ct:"Action",sv:"CON",dm:"10d6 Cold",ds:"Frozen orb explodes for massive cold damage, potentially freezing water."},
+  {n:"Otto's Irresistible Dance",lv:6,c:1,r:0,u:0,sc:"Enchantment",ct:"Action",sv:"WIS",dm:"—",ds:"Force a creature to dance uncontrollably — cannot take other actions."},
+  {n:"Planar Ally",lv:6,c:0,r:0,u:0,sc:"Conjuration",ct:"Action",sv:"—",dm:"—",ds:"Summon a Cambion, Deva, or Djinni to aid you."},
+  {n:"Sunbeam",lv:6,c:1,r:0,u:0,sc:"Evocation",ct:"Action",sv:"CON",dm:"6d8 Radiant",ds:"Blazing line of sunlight each turn. Blinds targets, destroys undead."},
+  {n:"Wall of Ice",lv:6,c:1,r:0,u:0,sc:"Evocation",ct:"Action",sv:"DEX",dm:"10d6 Cold (twice)",ds:"Wall of ice — creatures take cold damage entering and exiting."},
+  {n:"Wall of Thorns",lv:6,c:1,r:0,u:0,sc:"Evocation",ct:"Action",sv:"DEX",dm:"7d8 Piercing",ds:"Entangling thorns slow and damage creatures trying to pass."},
+  {n:"Wind Walk",lv:6,c:0,r:0,u:0,sc:"Transmutation",ct:"Action",sv:"—",dm:"—",ds:"Transform up to 10 creatures into cloud form — fly until next long rest."}
+];
+
+let curPage=0,activeTrait='all',openCard=null;
+
+function setTrait(t,btn){
+  activeTrait=t;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  openCard=null;render();
+}
+
+function goPage(d){
+  curPage=Math.max(0,Math.min(LEVELS.length-1,curPage+d));
+  openCard=null;document.getElementById('search').value='';render();
+}
+
+function buildTabs(){
+  const row=document.getElementById('tab-row');
+  row.innerHTML='';
+  LEVELS.forEach((l,i)=>{
+    const b=document.createElement('button');
+    b.className='tab-btn'+(i===curPage?' active':'');
+    b.textContent=l.label;
+    b.onclick=()=>{curPage=i;openCard=null;document.getElementById('search').value='';render();};
+    row.appendChild(b);
+  });
+}
+
+function render(){
+  buildTabs();
+  const lv=LEVELS[curPage].lv;
+  const q=document.getElementById('search').value.toLowerCase();
+  let sp=ALL.filter(s=>s.lv===lv);
+  if(activeTrait==='c') sp=sp.filter(s=>s.c);
+  else if(activeTrait==='r') sp=sp.filter(s=>s.r);
+  else if(activeTrait==='u') sp=sp.filter(s=>s.u);
+  if(q) sp=sp.filter(s=>s.n.toLowerCase().includes(q)||s.sc.toLowerCase().includes(q)||s.ds.toLowerCase().includes(q));
+
+  document.getElementById('page-title').textContent=LEVELS[curPage].label;
+  document.getElementById('page-count').textContent=sp.length+' spell'+(sp.length!==1?'s':'');
+  document.getElementById('btn-prev').disabled=curPage===0;
+  document.getElementById('btn-next').disabled=curPage===LEVELS.length-1;
+  document.getElementById('nav-info').textContent='Page '+(curPage+1)+' of '+LEVELS.length;
+
+  const grid=document.getElementById('spell-grid');
+  if(!sp.length){grid.innerHTML='<div class="no-results">No spells found in this chapter&hellip;</div>';return;}
+
+  grid.innerHTML=sp.map(s=>{
+    const id=s.n.replace(/[^a-z0-9]/gi,'_');
+    const tags=(s.c?'<span class="tag tag-c">C</span>':'')+(s.r?'<span class="tag tag-r">R</span>':'')+(s.u?'<span class="tag tag-u">&#8593;</span>':'');
+    const open=openCard===id;
+    return `<div class="spell-card${open?' open':''}" id="card_${id}" onclick="toggle('${id}')">
+      <div class="spell-name">${s.n}</div>
+      <div class="spell-tags">${tags}</div>
+      <div class="spell-detail">
+        <div class="detail-row"><span class="dl">School</span><span class="dv">${s.sc}</span></div>
+        <div class="detail-row"><span class="dl">Cast time</span><span class="dv">${s.ct}</span></div>
+        ${s.sv!=='—'?`<div class="detail-row"><span class="dl">Save</span><span class="dv">${s.sv}</span></div>`:''}
+        ${s.dm!=='—'?`<div class="detail-row"><span class="dl">Effect</span><span class="dv">${s.dm}</span></div>`:''}
+        <div class="spell-desc">${s.ds}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggle(id){
+  openCard=openCard===id?null:id;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
